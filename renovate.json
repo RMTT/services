@@ -32,5 +32,25 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
       ]
     }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "getmeili/meilisearch",
+        "docker.io/getmeili/meilisearch"
+      ],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": [
+        "registry-1.docker.io/bitnamicharts/redis",
+        "bitnamicharts/redis",
+        "redis",
+        "docker.io/library/redis"
+      ],
+      "schedule": [
+        "* * 1 * *"
+      ]
+    }
   ]
 }
