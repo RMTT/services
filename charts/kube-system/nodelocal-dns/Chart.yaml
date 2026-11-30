@@ -3,4 +3,5 @@ name: nodelocal-dns
 description: NodeLocal DNSCache - runs a DNS cache agent on each node to improve DNS performance
 type: application
 version: 0.1.1
+# renovate: datasource=docker depName=registry.k8s.io/dns/k8s-dns-node-cache
 appVersion: "1.27.1"

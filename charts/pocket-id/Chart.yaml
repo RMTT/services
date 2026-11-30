@@ -3,4 +3,5 @@ name: pocket-id
 description: A lightweight, self-hosted OIDC provider using passkey authentication.
 type: application
 version: 0.1.10
+# renovate: datasource=docker depName=ghcr.io/pocket-id/pocket-id
 appVersion: "v2.19.2"

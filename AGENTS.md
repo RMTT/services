@@ -63,4 +63,5 @@ When creating or modifying custom Helm charts in the `charts/` directory:
 
 - **Image Repositories**: Hardcode the image repository directly in the template manifest (e.g. `deployment.yaml` or `daemonset.yaml`), instead of parameterizing it in `values.yaml`.
 - **Image Tags**: Use the chart's `appVersion` from `Chart.yaml` as the container image tag via `{{ .Chart.AppVersion }}` in the template. Do not define or use an `image.tag` value in `values.yaml`.
+- **Renovate Annotations**: Place a `# renovate: datasource=docker depName=<image-repo>` comment directly above `appVersion` in `Chart.yaml` so Renovate tracks and updates the container image tag automatically.
 
