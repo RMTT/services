@@ -84,19 +84,6 @@ spec:
 
     - kind: HelmRelease
       name: "*"
-      namespace: karakeep
-    - kind: HelmRepository
-      name: "*"
-      namespace: karakeep
-    - kind: HelmChart
-      name: "*"
-      namespace: karakeep
-    - kind: Kustomization
-      name: "*"
-      namespace: karakeep
-
-    - kind: HelmRelease
-      name: "*"
       namespace: miniflux
     - kind: HelmRepository
       name: "*"

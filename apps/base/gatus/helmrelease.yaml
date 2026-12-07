@@ -76,9 +76,3 @@ spec:
           interval: 3m
           conditions:
             - "[STATUS] == 200"
-        - name: Karakeep
-          group: services
-          url: https://karakeep.rmtt.tech
-          interval: 3m
-          conditions:
-            - "[STATUS] == 200"

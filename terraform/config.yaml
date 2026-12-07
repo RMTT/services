@@ -7,7 +7,6 @@ tunnels:
     routes:
       auth: {}
       miniflux: {}
-      karakeep: {}
       status: {}
 
 # Private host records -> Bind server
@@ -19,7 +18,6 @@ hosts:
       oracle.proxy: 198.19.20.1
       auth: 198.19.20.1
       miniflux: 198.19.20.1
-      karakeep: 198.19.20.1
   public:
     rmtt.host:
       k3s-master.infra: 198.19.20.1
