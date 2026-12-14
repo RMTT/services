@@ -32,7 +32,7 @@ spec:
       {{- if .Values.persistence.enabled }}
       initContainers:
         - name: fix-permissions
-          image: busybox:1.37.0
+          image: busybox:1.38.0
           command: ["sh", "-c", "chown -R 65532:65532 /app/data"]
           securityContext:
             runAsNonRoot: false
