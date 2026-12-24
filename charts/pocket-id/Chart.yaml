@@ -4,4 +4,4 @@ description: A lightweight, self-hosted OIDC provider using passkey authenticati
 type: application
 version: 0.1.17
 # renovate: datasource=docker depName=ghcr.io/pocket-id/pocket-id
-appVersion: "v3.3.0"
+appVersion: "v3.4.0"
