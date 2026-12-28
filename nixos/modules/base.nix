@@ -115,7 +115,6 @@ in
       sshuttle
       mtr
       nix-tree
-      nix-du
       tree
       zfs
       lsof
