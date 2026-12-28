@@ -7,6 +7,3 @@ resources:
   - ../base/flux-system
   - ../base/kube-system
   - ../base/operators
-
-  - juicefs-csi-instance.yaml
-  - storageclass.yaml
