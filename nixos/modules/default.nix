@@ -1,6 +1,5 @@
 {
   base = ./base.nix;
-  opengpg = ./opengpg.nix;
   nix-config = ./nix-config.nix;
   mt = ./user-mt.nix;
   networking = ./networking.nix;

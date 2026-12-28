@@ -36,18 +36,7 @@ in
       uid = 1000;
       extraGroups = [
         "wheel"
-        "networkmanager"
-        (lib.mkIf config.virtualisation.docker.enable "docker")
-        (lib.mkIf config.virtualisation.incus.enable "incus-admin")
-        "video"
-        "kvm"
         "users"
-        "uinput"
-        "input"
-        (lib.mkIf config.hardware.i2c.enable "i2c")
-        "wireshark"
-        (lib.mkIf config.virtualisation.libvirtd.enable "libvirtd")
-        (lib.mkIf config.programs.librepods.enable "librepods")
       ];
       hashedPassword = cfg.hashedPassword;
       openssh.authorizedKeys.keys = [

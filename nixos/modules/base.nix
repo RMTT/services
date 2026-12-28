@@ -1,4 +1,4 @@
-# Base configuratioj
+# Base server configuration
 {
   pkgs,
   lib,
@@ -21,26 +21,6 @@ in
       "wireguard"
       "ip_vs"
     ];
-    boot.supportedFilesystems = [
-      "btrfs"
-    ];
-
-    # common initrd options
-    boot.initrd.availableKernelModules = [
-      "xhci_pci"
-      "ahci"
-      "uas"
-      "nvme"
-      "usbhid"
-      "usb_storage"
-      "sd_mod"
-      "rtsx_pci_sdmmc"
-      "btrfs"
-    ];
-
-    # tpm2 settings
-    security.tpm2.enable = true;
-    security.tpm2.pkcs11.enable = true;
 
     # sysctl
     boot.kernel.sysctl = {
@@ -57,72 +37,41 @@ in
 
     # locale
     i18n.defaultLocale = "en_US.UTF-8";
-    i18n.supportedLocales = [
-      "en_US.UTF-8/UTF-8"
-      "zh_CN.UTF-8/UTF-8"
-      "zh_TW.UTF-8/UTF-8"
-      "ja_JP.UTF-8/UTF-8"
-    ];
-
-    # console
-    console = {
-      font = "${pkgs.terminus_font}/share/consolefonts/ter-v32n.psf.gz";
-      packages = with pkgs; [ terminus_font ];
-      useXkbConfig = true;
-    };
 
     # system packages
     environment.systemPackages = with pkgs; [
       fd
-      nfs-utils
       net-tools
-      unrar
-      smartmontools
-      parted
       bind
       htop
       git
-      git-lfs
       ipvsadm
       file
       wget
       curl
-      pciutils
-      usbutils
       inetutils
-      fastfetch
       zsh
       tmux
       ripgrep
       iptables
       nftables
       tcpdump
-      man-pages
       sops
       jq
       unzip
       zip
-      home-manager
       wireguard-tools
-      efibootmgr
-      virtiofsd
-      hwloc
       openssl
       sysstat
-      lm_sensors
       iperf
       moreutils
-      sshuttle
       mtr
       nix-tree
       tree
-      zfs
       lsof
       python3
       age
       ssh-to-age
-      opensc
-      tpm2-pkcs11
       nh
       e2fsprogs
     ];
@@ -162,21 +111,6 @@ in
       };
     };
 
-    # cpu governor
-    powerManagement.cpuFreqGovernor =
-      lib.mkIf (config.hardware.cpu.intel.updateMicrocode || config.hardware.cpu.amd.updateMicrocode)
-        (
-          (lib.strings.optionalString config.hardware.cpu.intel.updateMicrocode "ondemand")
-          + (lib.strings.optionalString config.hardware.cpu.amd.updateMicrocode "schedutil")
-        );
-
-    # enable acpid
-    services.acpid.enable = true;
-
-    # hardware related
-    hardware.enableRedistributableFirmware = true;
-    hardware.enableAllFirmware = true;
-
     # enable zsh
     programs.zsh = {
       enable = true;
@@ -197,7 +131,6 @@ in
       '';
     };
 
-    services.fwupd.enable = true;
     environment.enableAllTerminfo = true;
   };
 }
