@@ -2,20 +2,13 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: miniflux
-  namespace: miniflux
+  name: custom-roles
+  namespace: kube-system
 spec:
   interval: 10m
-  dependsOn:
-    - name: cloudnative-pg
-      namespace: operators
-  valuesFrom:
-    - kind: Secret
-      name: helm-values
-      valuesKey: values.yaml
   chart:
     spec:
-      chart: ./charts/miniflux
+      chart: ./kubernetes/charts/kube-system/custom-roles
       reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
@@ -26,13 +19,6 @@ spec:
     strategy:
       name: RetryOnFailure
       retryInterval: 5m
-  values:
-    database:
-      size: 5Gi
-      storageClassName: local-path
-    nodeSelector:
-      topology.kubernetes.io/region: oracle
-    env: []
   upgrade:
     strategy:
       name: RetryOnFailure

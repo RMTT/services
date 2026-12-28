@@ -14,19 +14,19 @@
   ],
   "flux": {
     "managerFilePatterns": [
-      "/^(apps|infra)/.+\\.ya?ml$/"
+      "/^kubernetes/(apps|infra)/.+\\.ya?ml$/"
     ]
   },
   "kubernetes": {
     "managerFilePatterns": [
-      "/^charts/.+/templates/.+\\.ya?ml$/"
+      "/^kubernetes/charts/.+/templates/.+\\.ya?ml$/"
     ]
   },
   "customManagers": [
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^charts/.+/Chart\\.ya?ml$/"
+        "/^kubernetes/charts/.+/Chart\\.ya?ml$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"

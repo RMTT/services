@@ -1,11 +1,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: infra
+  name: apps
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: infra
   interval: 1m0s
-  path: ./infra/public
+  path: ./kubernetes/apps/public
   prune: true
   sourceRef:
     kind: GitRepository

@@ -20,7 +20,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m0s
-  path: ./clusters/public
+  path: ./kubernetes/clusters/public
   prune: true
   sourceRef:
     kind: GitRepository

@@ -1,35 +1,36 @@
 {
-  "version": 1,
   "skills": {
     "gitops-cluster-debug": {
-      "source": "fluxcd/agent-skills",
-      "sourceType": "github",
+      "computedHash": "eb8f687a3c8357ec12327fa636ba79f376a70295af175a5622437a30edc6f6d6",
       "skillPath": "skills/gitops-cluster-debug/SKILL.md",
-      "computedHash": "db60680108a3fc03c3eeb6c4bb4528123368157e3618d951b06a30594b9fd726"
+      "source": "fluxcd/agent-skills",
+      "sourceType": "github"
     },
     "gitops-knowledge": {
-      "source": "fluxcd/agent-skills",
-      "sourceType": "github",
+      "computedHash": "9c61fc94bd38565995aec8dd7dcf9cd80080289fc9b6702cbc85a95a6dc4080c",
       "skillPath": "skills/gitops-knowledge/SKILL.md",
-      "computedHash": "46f1c351fc49da8c9474d76f06ecd2d6a2e9b894fca9aec19a617d395b695c11"
+      "source": "fluxcd/agent-skills",
+      "sourceType": "github"
     },
     "gitops-repo-audit": {
-      "source": "fluxcd/agent-skills",
-      "sourceType": "github",
+      "computedHash": "dd8b0fd4f63b94b851e9453e938e5ca1869340ded896035d6fc0c48466728157",
       "skillPath": "skills/gitops-repo-audit/SKILL.md",
-      "computedHash": "14c803efe28b157ffb0508a82eaadfbf34e3398d45af59ebeb69cb02a727768d"
+      "source": "fluxcd/agent-skills",
+      "sourceType": "github"
     },
     "kubernetes-specialist": {
-      "source": "jeffallan/claude-skills",
-      "sourceType": "github",
+      "computedHash": "ff23163cae33ce1f6136d3fccf084d0073ba6cf7e149d04c0b3475e8dccc292d",
       "skillPath": "skills/kubernetes-specialist/SKILL.md",
-      "computedHash": "9c5eb68fc9d553ee29e745258bc6198563158c4b2c57436d63647e61010b5f0a"
+      "source": "jeffallan/claude-skills",
+      "sourceType": "github"
     },
     "terraform-stacks": {
+      "commit": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+      "computedHash": "380b33f57c2beaa7d8710619ed688e1c0f14cbc5da7fc98bf19d4d2d252476d1",
+      "skillPath": "plugins/terraform/skills/terraform-stacks/SKILL.md",
       "source": "hashicorp/agent-skills",
-      "sourceType": "github",
-      "skillPath": "terraform/module-generation/skills/terraform-stacks/SKILL.md",
-      "computedHash": "c90c845f0d9b08341d6c85d6957f105e8973582870f4a6601f5366dc57d8171a"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

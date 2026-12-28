@@ -2,8 +2,8 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: pocket-id
-  namespace: pocket-id
+  name: miniflux
+  namespace: miniflux
 spec:
   interval: 10m
   dependsOn:
@@ -15,7 +15,7 @@ spec:
       valuesKey: values.yaml
   chart:
     spec:
-      chart: ./charts/pocket-id
+      chart: ./kubernetes/charts/miniflux
       reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
@@ -27,19 +27,12 @@ spec:
       name: RetryOnFailure
       retryInterval: 5m
   values:
-    appUrl: "https://auth.rmtt.tech"
+    database:
+      size: 5Gi
+      storageClassName: local-path
     nodeSelector:
       topology.kubernetes.io/region: oracle
-    database:
-      enabled: true
-      secretName: pocket-id-db-app
-      host: pocket-id-db-rw
-      port: 5432
-      name: pocket-id
-    persistence:
-      enabled: true
-      storageClass: local-storage
-      size: 1Gi
+    env: []
   upgrade:
     strategy:
       name: RetryOnFailure

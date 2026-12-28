@@ -8,7 +8,7 @@ spec:
   interval: 10m
   chart:
     spec:
-      chart: ./charts/kube-system/nodelocal-dns
+      chart: ./kubernetes/charts/kube-system/nodelocal-dns
       reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository

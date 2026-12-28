@@ -3,7 +3,7 @@ name: Bump Helm Chart Version
 on:
   pull_request:
     paths:
-      - "charts/**"
+      - "kubernetes/charts/**"
 
 permissions:
   contents: write
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           BASE_REF="origin/${{ github.base_ref }}"
-          changed_files=$(git diff --name-only "$BASE_REF"...HEAD -- charts/)
+          changed_files=$(git diff --name-only "$BASE_REF"...HEAD -- kubernetes/charts/)
           if [ -z "$changed_files" ]; then
             exit 0
           fi
@@ -34,7 +34,7 @@ jobs:
           # Find unique Chart.yaml directories affected by changed files under charts/
           chart_files=$(while IFS= read -r file; do
             dir=$(dirname "$file")
-            while [ "$dir" != "." ] && [ "$dir" != "charts" ]; do
+            while [ "$dir" != "." ] && [ "$dir" != "kubernetes/charts" ]; do
               if [ -f "$dir/Chart.yaml" ]; then
                 echo "$dir/Chart.yaml"
                 break
@@ -68,7 +68,7 @@ jobs:
           if [ "$bumped" -eq 1 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add charts/
+            git add kubernetes/charts/
             git commit -m "chore(charts): bump chart version"
             git push origin "HEAD:${{ github.head_ref }}"
           fi
