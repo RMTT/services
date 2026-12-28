@@ -1,6 +1,6 @@
 # Agent Guidelines
 
-Welcome to the infrastructure configuration repository. This project manages Kubernetes workloads via FluxCD.
+Welcome to the infrastructure configuration repository. This project manages Kubernetes workloads via FluxCD, Terraform DNS/tunnel configuration, and NixOS hosts via Colmena.
 
 ## 1. Kubernetes Services
 
@@ -64,4 +64,21 @@ When creating or modifying custom Helm charts in the `kubernetes/charts/` direct
 - **Image Repositories**: Hardcode the image repository directly in the template manifest (e.g. `deployment.yaml` or `daemonset.yaml`), instead of parameterizing it in `values.yaml`.
 - **Image Tags**: Use the chart's `appVersion` from `Chart.yaml` as the container image tag via `{{ .Chart.AppVersion }}` in the template. Do not define or use an `image.tag` value in `values.yaml`.
 - **Renovate Annotations**: Place a `# renovate: datasource=docker depName=<image-repo>` comment directly above `appVersion` in `Chart.yaml` so Renovate tracks and updates the container image tag automatically.
+
+## 3. NixOS Infrastructure
+
+The `nixos/` directory manages the `oracle` and `kube-runner` NixOS hosts using Nix Flakes and [Colmena](https://github.com/nix-community/colmena):
+
+- `nixos/default.nix` — Colmena hive definition (`oracle`, `kube-runner`), also exported as `nixosConfigurations`.
+- `nixos/hosts/<host>/` — host configuration and host-scoped `sops-nix` secrets (`oracle`, `kube-runner`).
+- `nixos/modules/` — shared NixOS modules (`base`, `opengpg`, `nix-config`, `mt`, `networking`, `firewall`, `preset-firewall`, `godel`, `secrets`, `services`).
+- `nixos/home-server.nix` — minimal Home Manager profile for `mt` (Rex server).
+
+### Deployment & Validation
+
+- Deploy all hosts: `colmena apply`
+- Deploy one host: `colmena apply --on oracle` (or `kube-runner`)
+- Build without activating: `colmena build`
+- Evaluate a host closure: `nix eval .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath --raw`
+- Secrets are encrypted with `sops-nix` (binary format under `nixos/**/secrets/`). Never decrypt or commit plaintext secrets.
 

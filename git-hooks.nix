@@ -1,5 +1,5 @@
 { pkgs, git-hooks }:
-git-hooks.lib.${pkgs.system}.run {
+git-hooks.lib.${pkgs.stdenv.hostPlatform.system}.run {
   src = ./.;
   hooks = {
     sops-encrypted = {
@@ -23,7 +23,7 @@ git-hooks.lib.${pkgs.system}.run {
         exit $status
       ''}";
       files = "(^|/)secrets/.+$";
-      excludes = [ "kustomization\\.ya?ml$" ];
+      excludes = [ "kustomization\\.ya?ml$" "default\\.nix$" ];
       language = "system";
       pass_filenames = true;
     };
