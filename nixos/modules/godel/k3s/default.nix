@@ -13,10 +13,6 @@ in
     services.godel.k3s = {
       enable = lib.mkEnableOption "enable k3s";
       role = lib.mkOption { type = lib.types.str; };
-      interface = lib.mkOption {
-        type = lib.types.str;
-        default = "godel";
-      };
       region = lib.mkOption {
         type = lib.types.str;
       };
@@ -108,5 +104,13 @@ in
         # need pass pod id to let pod access api server which listend on the node-ip
         "10.42.0.0/16" # pod ip range
       ];
+
+      systemd.services.k3s = lib.mkIf (cfg.role == "agent" && godelCfg.tailscale.enable) {
+        after = [
+          "tailscaled.service"
+          "tailscaled-set.service"
+        ];
+        wants = [ "tailscaled.service" ];
+      };
     };
 }

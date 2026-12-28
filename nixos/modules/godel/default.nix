@@ -6,7 +6,6 @@
   imports = [
     ./k3s
     ./tailscale
-    ./wireguard
     ./alloy
     ./dns
   ];

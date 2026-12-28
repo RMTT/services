@@ -57,10 +57,6 @@ in
       tailscale = {
         enable = true;
       };
-      wireguard = {
-        enable = true;
-        privateKeyFile = config.sops.secrets.godel-wg.path;
-      };
     };
   };
 }

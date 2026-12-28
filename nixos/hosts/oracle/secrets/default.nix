@@ -6,10 +6,6 @@
     sopsFile = ./tunnel;
     format = "binary";
   };
-  sops.secrets.godel-wg = {
-    sopsFile = ./godel-wg.enc;
-    format = "binary";
-  };
 
   sops.secrets.restic-pass = {
     sopsFile = ./restic-pass.enc;

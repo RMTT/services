@@ -20,6 +20,28 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    boot.kernelModules = [ "dummy" ];
+    networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
+
+    systemd.network = {
+      netdevs."10-godel" = {
+        netdevConfig = {
+          Kind = "dummy";
+          Name = "godel";
+        };
+      };
+      networks."10-godel" = {
+        matchConfig.Name = "godel";
+        address = [ "${godelCfg.infra-ip}/32" ];
+        networkConfig = {
+          LinkLocalAddressing = "no";
+        };
+        linkConfig = {
+          RequiredForOnline = "no";
+        };
+      };
+    };
+
     services.tailscale =
       let
         routes = [ "${godelCfg.infra-ip}/32" ] ++ cfg.extraRoutes;
