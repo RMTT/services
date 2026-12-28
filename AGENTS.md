@@ -72,7 +72,6 @@ The `nixos/` directory manages the `oracle` and `kube-runner` NixOS hosts using 
 - `nixos/default.nix` — Colmena hive definition (`oracle`, `kube-runner`), also exported as `nixosConfigurations`.
 - `nixos/hosts/<host>/` — host configuration and host-scoped `sops-nix` secrets (`oracle`, `kube-runner`).
 - `nixos/modules/` — shared NixOS modules (`base`, `nix-config`, `mt`, `networking`, `firewall`, `preset-firewall`, `godel`, `secrets`, `services`).
-- `nixos/home-server.nix` — minimal Home Manager profile for `mt` (Rex server).
 
 ### Deployment & Validation
 

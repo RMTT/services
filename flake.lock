@@ -212,26 +212,6 @@
         "url": "https://flakehub.com/f/cachix/git-hooks.nix/0.1.941"
       }
     },
-    "home-manager": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798411770,
-        "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "type": "github"
-      }
-    },
     "nix": {
       "inputs": {
         "bdwgc": "bdwgc",
@@ -330,32 +310,13 @@
         "type": "github"
       }
     },
-    "rex": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796314905,
-        "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
-        "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
-      }
-    },
     "root": {
       "inputs": {
         "colmena": "colmena",
         "determinate": "determinate",
         "flake-utils": "flake-utils",
         "git-hooks": "git-hooks",
-        "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_3",
-        "rex": "rex",
         "sops-nix": "sops-nix"
       }
     },

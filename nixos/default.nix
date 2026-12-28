@@ -6,23 +6,11 @@ let
   ownModules = builtins.attrValues (import ./modules);
   commonModules = ownModules ++ [
     inputs.sops-nix.nixosModules.sops
-    inputs.home-manager.nixosModules.home-manager
     inputs.determinate.nixosModules.default
     (
-      { config, lib, ... }:
+      { lib, ... }:
       {
         nix.registry = lib.mkForce (lib.mapAttrs (_: value: { flake = value; }) inputs);
-        home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          sharedModules = [
-            inputs.sops-nix.homeManagerModules.sops
-            inputs.rex.homeManagerModules.default
-            {
-              home.stateVersion = lib.mkDefault config.system.stateVersion;
-            }
-          ];
-        };
       }
     )
   ];
@@ -61,7 +49,6 @@ in
     extraModules = [
       {
         deployment.targetHost = "oracle.rmtt.host";
-        home-manager.users.mt = import ./home-server.nix;
       }
     ];
   };
@@ -69,7 +56,6 @@ in
     extraModules = [
       {
         deployment.targetHost = "kube-runner.rmtt.host";
-        home-manager.users.mt = import ./home-server.nix;
       }
     ];
   };
