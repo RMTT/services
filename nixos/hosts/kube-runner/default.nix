@@ -26,8 +26,9 @@ in
 
     services.restic.backups = {
       k3s = {
-        paths = [ "/var/lib/rancher/k3s" ];
-        exclude = [ "/var/lib/rancher/k3s/data" ];
+        paths = [ "/var/lib/rancher/k3s/storage" ];
+        # Exclude CNPG PostgreSQL data directories (backed up natively by CNPG with WAL archiving)
+        extraBackupArgs = [ "--exclude-if-present=PG_VERSION" ];
         initialize = true;
         passwordFile = config.sops.secrets.restic-pass.path;
         repositoryFile = config.sops.secrets.restic-repo.path;
