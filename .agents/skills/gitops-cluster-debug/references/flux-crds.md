@@ -3,6 +3,8 @@
 Detailed reference for Flux custom resource definitions, organized by controller.
 Use this when you need to understand CRD fields, status conditions, or common failure modes.
 
+**Contents:** [Resource Relationships](#resource-relationships) | [Flux Operator](#flux-operator) | [Source Controller](#source-controller) | [Kustomize Controller](#kustomize-controller) | [Helm Controller](#helm-controller) | [Notification Controller](#notification-controller) | [Image Automation Controllers](#image-automation-controllers)
+
 ## Resource Relationships
 
 ```
@@ -55,10 +57,11 @@ Use this when you need to understand CRD fields, status conditions, or common fa
 
 **Purpose**: Reflects the state of a Flux installation, providing cluster-wide summary.
 
-**Key status fields**:
-- `.spec.distribution` — Installed Flux version and components
-- `.spec.conditions` — Aggregated health across all Flux resources
-- `.spec.resources` — Summary of Flux resource counts and statuses
+**Key fields**:
+- `.spec.distribution` — Installed Flux version and entitlement status
+- `.spec.components` — Status of the Flux controller deployments
+- `.spec.reconcilers` — Flux resource statistics (failing, running, suspended) grouped by kind
+- `.status.conditions` — Readiness of the report object itself
 
 **Common failures**:
 - Report not generated (FluxInstance not installed or not ready)
@@ -68,14 +71,14 @@ Use this when you need to understand CRD fields, status conditions, or common fa
 **Purpose**: Manages groups of Kubernetes resources based on input matrices.
 
 **Key spec fields**:
-- `.spec.inputsFrom` — References to ResourceSetInputProvider or ConfigMaps
-- `.spec.resources` — Go templates for generating Kubernetes resources
+- `.spec.inputsFrom` — References to ResourceSetInputProvider objects that supply dynamic inputs
+- `.spec.resources` — Templated Kubernetes resources using `<< inputs.field >>` delimiters (not Go's `{{ }}`)
 - `.spec.serviceAccountName` — Service account for applying resources
 
 **Key status conditions**: `Ready`, `Reconciling`, `Stalled`
 
 **Common failures**:
-- Template rendering errors (invalid Go templates, missing input values)
+- Template rendering errors (invalid template syntax, missing input values)
 - RBAC errors (service account lacks permissions)
 - Input provider not ready
 
@@ -83,7 +86,7 @@ Use this when you need to understand CRD fields, status conditions, or common fa
 
 **Purpose**: Provides input values for ResourceSets from external services or static definitions.
 
-**Provider types**: `Static` (inline inputs), Git server (pull requests, branches, tags), OCI registry (artifact tags).
+**Provider types**: `Static` (inline inputs), Git servers (`GitHub*`, `GitLab*`, `AzureDevOps*`, `AWSCodeCommit*`, `Gitea*` variants for branches, tags, and pull/merge requests, plus `GitLabEnvironment`), registry scanners (`OCIArtifactTag`, `ACRArtifactTag`, `ECRArtifactTag`, `GARArtifactTag`), and `ExternalService` (custom webhook-driven inputs).
 
 **Key spec fields**:
 - `.spec.type` — Provider type (see list above)
@@ -217,6 +220,7 @@ Note: OCI HelmRepositories have no status conditions.
 
 **Key spec fields**:
 - `.spec.chartRef` / `.spec.chart.spec.sourceRef` — Chart source reference
+- `.spec.chart.kind: OCIRepository` (Flux 2.10+) — `.spec.chart.spec` is an inline OCIRepository spec (`url`, `ref`); the controller creates and owns an OCIRepository named `<hr-namespace>-<hr-name>`, reported in `.status.helmChart` as `OCIRepository/<ns>/<name>` (event `OCIRepositoryCreated`). Debug that OCIRepository like any other source
 - `.spec.interval` — Reconciliation interval
 - `.spec.values` — Inline Helm values
 - `.spec.valuesFrom` — Values from ConfigMaps/Secrets
@@ -239,18 +243,21 @@ Note: OCI HelmRepositories have no status conditions.
 
 ## Notification Controller
 
-### Provider (`notification.toolkit.fluxcd.io/v1beta3`)
+### Provider (`notification.toolkit.fluxcd.io/v1`)
 
 **Purpose**: Represents a notification service (Slack, MS Teams, GitHub, etc.).
 
 **Key spec fields**:
 - `.spec.type` — Provider type (slack, msteams, github, generic, etc.)
 - `.spec.address` — Webhook URL or API endpoint
-- `.spec.secretRef` — Secret with authentication token
+- `.spec.secretRef` — Secret with credentials (`address`, `token`, `username`, `password`, `headers`)
+- `.spec.proxySecretRef` — Secret with proxy `address`; replaces `.spec.proxy` (removed in v1)
+- `.spec.certSecretRef` — TLS data (`ca.crt`, `tls.crt`, `tls.key`)
 
-Note: Providers have no status conditions.
+Note: Providers have no status conditions. `v1beta3` is deprecated in Flux 2.10 (warning
+`v1beta3 Provider is deprecated, upgrade to v1`); `v1` drops `.spec.proxy` and `.spec.interval`.
 
-### Alert (`notification.toolkit.fluxcd.io/v1beta3`)
+### Alert (`notification.toolkit.fluxcd.io/v1`)
 
 **Purpose**: Configures events to be forwarded to notification providers.
 
@@ -260,6 +267,7 @@ Note: Providers have no status conditions.
 - `.spec.eventSeverity` — Minimum severity to forward (info, error)
 
 Note: Alerts have no status conditions.
+`v1beta3` is deprecated in Flux 2.10; `v1` drops `.spec.summary` (use `.spec.eventMetadata.summary`).
 
 ### Receiver (`notification.toolkit.fluxcd.io/v1`)
 

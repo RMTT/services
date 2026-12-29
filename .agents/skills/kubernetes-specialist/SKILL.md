@@ -4,12 +4,15 @@ description: Use when deploying or managing Kubernetes workloads. Invoke to crea
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
-  version: "1.1.1"
+  company: https://synergetic.solutions
+  version: "1.1.2"
   domain: infrastructure
   triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, StatefulSet, Operator, CRD, CustomResourceDefinition, ArgoCD, Flux, GitOps, Istio, Linkerd, service mesh, multi-cluster, cost optimization, VPA, spot instances
   role: specialist
   scope: infrastructure
   output-format: manifests
+  upstream-docs: https://kubernetes.io/docs/home/
+  baseline: "Kubernetes 1.35"
   related-skills: devops-engineer, cloud-architect, sre-engineer, terraform-engineer, security-reviewer, chaos-engineer
 ---
 
@@ -39,6 +42,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://kubernetes.io/docs/home/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Workloads | `references/workloads.md` | Deployments, StatefulSets, DaemonSets, Jobs, CronJobs |
 | Networking | `references/networking.md` | Services, Ingress, NetworkPolicies, DNS |
 | Configuration | `references/configuration.md` | ConfigMaps, Secrets, environment variables |
@@ -239,5 +243,7 @@ When implementing Kubernetes resources, provide:
 2. RBAC configuration if needed (ServiceAccount, Role, RoleBinding)
 3. NetworkPolicy for network isolation
 4. Brief explanation of design decisions and security considerations
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/infrastructure/kubernetes-specialist/)

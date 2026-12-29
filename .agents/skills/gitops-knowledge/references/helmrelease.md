@@ -5,6 +5,8 @@
 HelmRelease installs, upgrades, tests, and manages Helm releases with drift detection
 and automated remediation.
 
+**Contents:** [Canonical YAML — Chart from HTTPS Repo](#canonical-yaml--chart-from-https-repo) | [Canonical YAML — Chart from OCI Registry (Recommended)](#canonical-yaml--chart-from-oci-registry-recommended) | [Chart Source — Mutual Exclusivity](#chart-source--mutual-exclusivity) | [Key Spec Fields](#key-spec-fields) | [Values](#values) | [Install and Upgrade Strategy](#install-and-upgrade-strategy) | [Drift Detection](#drift-detection) | [Post-Renderers](#post-renderers) | [Test Configuration](#test-configuration) | [Dependencies](#dependencies) | [Health Check Expressions](#health-check-expressions) | [Remote Cluster Deployment](#remote-cluster-deployment) | [CRD Lifecycle](#crd-lifecycle) | [Uninstall Configuration](#uninstall-configuration) | [Status](#status)
+
 ## Canonical YAML — Chart from HTTPS Repo
 
 ```yaml
@@ -91,11 +93,38 @@ spec:
     namespace: cert-manager  # optional, for cross-namespace
 ```
 
-These are **mutually exclusive** — use one or the other, never both.
+**Option C — `spec.chart` with `kind: OCIRepository`** (Flux 2.10+, auto-creates an OCIRepository):
+```yaml
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository      # default is HelmChart (Option A)
+    spec:                    # inline OCIRepository spec
+      interval: 10m          # defaults to .spec.interval
+      url: oci://ghcr.io/stefanprodan/charts/podinfo
+      ref:
+        semver: ">= 6.0.0"   # pick the version here, not in chart.spec.version
+  values:
+    replicaCount: 2
+```
+
+`chart.spec` takes the OCIRepository fields (`url` (required), `ref`, `layerSelector`, `verify`,
+`provider`, `secretRef`, `certSecretRef`, `serviceAccountName`, `interval`). The HelmChart-only
+fields are rejected: `chart`, `sourceRef`, `version` (other than `*`), `reconcileStrategy` (other than `ChartVersion`),
+`valuesFiles`, `ignoreMissingValuesFiles`. `layerSelector` defaults to the Helm chart layer
+(`application/vnd.cncf.helm.chart.content.v1.tar+gzip`, `copy`). The controller creates the
+OCIRepository in the HelmRelease namespace, named `<namespace>-<name>`, and reports it in
+`.status.helmChart` as `OCIRepository/<namespace>/<name>`.
+
+`spec.chart` (Options A and C) and `spec.chartRef` (Option B) are **mutually exclusive** — use one or the other, never both.
 
 **When to use which:**
 - `chart.spec` with HelmRepository: Traditional HTTPS Helm repos (e.g., Bitnami)
-- `chartRef` with OCIRepository: OCI registries (recommended — supports Cosign verification)
+- `chartRef` with OCIRepository: OCI registries (recommended — supports Cosign verification); the
+  OCIRepository can be shared by several HelmReleases
+- `chart.kind: OCIRepository`: OCI chart owned by one HelmRelease — the chart version (`ref`) and
+  `values` change in one atomic edit, avoiding upgrade failures from values that don't match the new
+  chart; requires Flux 2.10+
 - `chart.spec` with GitRepository: Charts stored alongside application code
 
 ## Key Spec Fields
@@ -104,9 +133,10 @@ These are **mutually exclusive** — use one or the other, never both.
 |-------|------|----------|-------------|
 | `interval` | duration | yes | Reconciliation interval |
 | `releaseName` | string | no | Helm release name (defaults to `metadata.name`) |
-| `targetNamespace` | string | no | Namespace for the Helm release |
+| `targetNamespace` | string | no | Namespace for the Helm release. Prefer deploying into `metadata.namespace` and creating that namespace in the parent Kustomization/ResourceSet (see best-practices.md); if set, also set `storageNamespace` to match so the Helm release storage lives with the workloads |
 | `serviceAccountName` | string | no | Service account for impersonation |
 | `timeout` | duration | no | Timeout for Helm operations |
+| `waitStrategy.name` | string | no | Readiness wait engine: `poller` (default, uses kstatus polling) or `legacy` (Helm v3 waiting logic) |
 | `suspend` | bool | no | Pause reconciliation |
 
 ## Values
@@ -132,6 +162,20 @@ spec:
       name: app-secrets
       valuesKey: db-password
       targetPath: database.password
+```
+
+**Literal values (`helm --set-literal`):** set `literal: true` together with `targetPath`
+to merge the referenced value verbatim, without interpreting Helm's `--set` syntax (commas,
+brackets, dots, equal signs). Use this when a value contains characters Helm would otherwise
+split, such as a JSON blob or a comma-separated string:
+```yaml
+spec:
+  valuesFrom:
+    - kind: ConfigMap
+      name: app-config
+      valuesKey: allowed-origins   # e.g. "https://a.com,https://b.com"
+      targetPath: cors.origins
+      literal: true                # merged as a single literal string
 ```
 
 Merge order: `valuesFrom` entries are merged in order, then `values` inline is merged on top.
@@ -217,6 +261,19 @@ spec:
 
 Post-renderers are applied in order. Each renderer's output feeds into the next.
 
+**Hook handling (`postRenderStrategy`):** controls whether Helm hooks are passed through
+the post-renderers. This matters for Helm 4, where hooks are rendered alongside templates:
+
+```yaml
+spec:
+  postRenderStrategy: combined   # nohooks | combined | separate
+```
+
+- `combined` (default) — hooks and templates are sent to post-renderers together (Helm CLI default)
+- `nohooks` — hooks are NOT sent to post-renderers (Helm 3 behavior; also the default when the
+  `UseHelm3Defaults` feature gate is enabled)
+- `separate` — hooks and templates are sent in separate streams
+
 ## Test Configuration
 
 Run Helm test hooks after install/upgrade:
@@ -278,7 +335,7 @@ Control how Helm manages CRDs:
 
 | Value | Install | Upgrade | Description |
 |-------|---------|---------|-------------|
-| `Create` | Install CRDs | Skip CRDs | Default — create on install, leave on upgrade |
+| `Create` | Install CRDs | Create new CRDs only | Default for install and upgrade — create missing CRDs, never update existing ones |
 | `Skip` | Skip CRDs | Skip CRDs | Never touch CRDs (manage separately) |
 | `CreateReplace` | Install CRDs | Replace CRDs | Create and update CRDs (use with caution) |
 

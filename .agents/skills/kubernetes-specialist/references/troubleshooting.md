@@ -92,8 +92,8 @@ kubectl describe configmap app-config -n production
 kubectl get configmap app-config -n production -o yaml
 
 kubectl get secret -n production
+# describe lists each key and its size in bytes; it never prints values
 kubectl describe secret app-secrets -n production
-kubectl get secret app-secrets -n production -o jsonpath='{.data.password}' | base64 -d
 
 # Get PVCs and PVs
 kubectl get pvc -n production
@@ -195,7 +195,7 @@ kubectl run test-pull --image=myregistry.io/myapp:v1.2.0 \
 kubectl create secret docker-registry registry-credentials \
   --docker-server=myregistry.io \
   --docker-username=myuser \
-  --docker-password=mypassword \
+  --docker-password=<registry-password> \
   --docker-email=user@example.com \
   -n production
 ```
@@ -250,8 +250,14 @@ kubectl run test-connectivity --image=nicolaka/netshoot:latest -it --rm -n produ
 curl -v http://web-app:80
 nc -zv web-app 80
 
-# Temporarily allow all traffic (testing only)
-kubectl delete networkpolicy --all -n production
+# Find the policies that select the destination pod (compare podSelector with these labels)
+kubectl get pods -n production -l app=web-app --show-labels
+kubectl get networkpolicy -n production -o custom-columns=NAME:.metadata.name,SELECTOR:.spec.podSelector
+
+# Fix forward: add a narrow allow rule for the blocked path (see networking.md) instead of removing policies.
+# Never delete production policies to test; if you must bisect, reproduce in a staging
+# namespace and remove one named policy at a time there.
+kubectl delete networkpolicy default-deny-all -n staging
 ```
 
 ### Issue 7: High Resource Usage

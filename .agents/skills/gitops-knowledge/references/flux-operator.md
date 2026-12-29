@@ -4,6 +4,8 @@ The Flux Operator manages the Flux installation lifecycle through two CRDs:
 - **FluxInstance** (`fluxcd.controlplane.io/v1`) — declarative Flux installation and configuration
 - **FluxReport** (`fluxcd.controlplane.io/v1`) — read-only observed state of Flux
 
+**Contents:** [Installation](#installation) | [FluxInstance](#fluxinstance) | [FluxReport](#fluxreport)
+
 ## Installation
 
 Install the Flux Operator before creating a FluxInstance.
@@ -121,7 +123,7 @@ spec:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `distribution.version` | string | Semver range (`2.x`, `2.8.x`) or exact version |
+| `distribution.version` | string | Semver range (`2.x`, `2.10.x`) or exact version |
 | `distribution.registry` | string | Container registry (e.g., `ghcr.io/fluxcd`) |
 | `distribution.variant` | string | `upstream-alpine`, `enterprise-alpine`, `enterprise-distroless`, `enterprise-distroless-fips` |
 | `distribution.artifact` | string | OCI artifact URL with distribution manifests |
@@ -147,8 +149,15 @@ Optional components:
 | `cluster.size` | string | `medium` | Affects controller resource limits and concurrency |
 | `cluster.multitenant` | bool | false | Enable multi-tenancy lockdown |
 | `cluster.tenantDefaultServiceAccount` | string | `default` | Default SA for tenant reconcilers when multitenant lockdown is enabled and the field is omitted |
+| `cluster.objectIdentityRBAC` | bool | false | Object identity with SA tokens. Flux 2.10+: adds the `serviceaccounts/token` create RBAC the distribution no longer ships (2.6–2.9: enables the feature gate). Replaces legacy `objectLevelWorkloadIdentity` |
+| `cluster.multitenantObjectIdentity` | bool | false | Multi-tenancy lockdown for object identity (default SA for source, notification and image controllers; requires `objectIdentityRBAC: true`). Replaces legacy `multitenantWorkloadIdentity` |
+| `cluster.tenantDefaultDecryptionServiceAccount` | string | `default` | Default SA for SOPS decryption under the object identity lockdown |
+| `cluster.tenantDefaultKubeConfigServiceAccount` | string | `default` | Default SA for remote cluster access (`kubeConfig.configMapRef`) under the object identity lockdown |
 | `cluster.networkPolicy` | bool | true | Restrict network access to Flux controllers |
 | `cluster.domain` | string | `cluster.local` | Kubernetes cluster domain |
+
+`objectIdentityRBAC` and `multitenantObjectIdentity` need Flux Operator v0.62.0
+or later; older operators only accept the legacy names. Set either the new or the legacy name, never both.
 
 ### Cluster Sizing
 
@@ -176,16 +185,8 @@ When enabled:
 
 Configure FluxInstance to sync manifests from a source repository.
 
-**OCI sync (Gitless GitOps):**
-```yaml
-spec:
-  sync:
-    kind: OCIRepository
-    url: "oci://ghcr.io/my-org/fleet"
-    ref: "latest"
-    path: "clusters/production"
-    pullSecret: "registry-auth"
-```
+**OCI sync (Gitless GitOps):** see the Canonical YAML above — its `spec.sync` block
+(`kind: OCIRepository`, `oci://` url, `ref`, `path`, `pullSecret`) is the complete shape.
 
 **Git sync:**
 ```yaml
@@ -258,6 +259,33 @@ metadata:
     reconcile.fluxcd.io/watch: Enabled
 ```
 
+### Controller Sharding
+
+`spec.sharding` horizontally partitions reconciliation across multiple controller replicas.
+Each shard runs a dedicated set of controllers that only process resources carrying a matching
+shard label, spreading load on clusters with very large numbers of Flux resources.
+
+```yaml
+spec:
+  sharding:
+    key: sharding.fluxcd.io/key   # label key selecting a shard (default)
+    shards:
+      - shard1
+      - shard2
+    storage: ephemeral            # ephemeral (default) or persistent
+```
+
+Assign a resource to a shard by labelling it, e.g. `sharding.fluxcd.io/key: shard1`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `sharding.key` | string | Label key used to shard resources (default `sharding.fluxcd.io/key`) |
+| `sharding.shards` | []string | Shard names (at least one) |
+| `sharding.storage` | string | `ephemeral` (emptyDir, default) or `persistent` (PVC). When `persistent`, the top-level `spec.storage` must also be set |
+
+Invalid sharding configurations — such as `storage: persistent` without a `spec.storage`
+PVC spec — are rejected by the operator's admission validation.
+
 ### Kustomize Patches
 
 Customize Flux controller Deployments, ServiceAccounts, or other resources created by the operator:
@@ -313,14 +341,3 @@ spec:
 Configure FluxReport with annotations on the resource:
 - `fluxcd.controlplane.io/reconcile: enabled|disabled` — enable/disable reporting
 - `fluxcd.controlplane.io/reconcileEvery: 5m` — reporting interval
-
-## Reconciliation Annotations
-
-Trigger immediate reconciliation:
-```yaml
-metadata:
-  annotations:
-    reconcile.fluxcd.io/requestedAt: "2024-01-01T00:00:00Z"  # any unique value
-```
-
-Works on FluxInstance, FluxReport, ResourceSet, and ResourceSetInputProvider.

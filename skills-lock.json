@@ -1,26 +1,30 @@
 {
   "skills": {
     "gitops-cluster-debug": {
-      "computedHash": "eb8f687a3c8357ec12327fa636ba79f376a70295af175a5622437a30edc6f6d6",
+      "commit": "bfacb2947586145ce78a6e4197ebe2105f54489c",
+      "computedHash": "7444482b6c7c526a6725f8257e4b5a11545ce3ac7f2d4d2246177f96c163874e",
       "skillPath": "skills/gitops-cluster-debug/SKILL.md",
       "source": "fluxcd/agent-skills",
       "sourceType": "github"
     },
     "gitops-knowledge": {
-      "computedHash": "9c61fc94bd38565995aec8dd7dcf9cd80080289fc9b6702cbc85a95a6dc4080c",
+      "commit": "bfacb2947586145ce78a6e4197ebe2105f54489c",
+      "computedHash": "8fe28d286fb7b73dca5819fba697ee94e80d5efdd4363f2292ed4ddf439493b2",
       "skillPath": "skills/gitops-knowledge/SKILL.md",
       "source": "fluxcd/agent-skills",
       "sourceType": "github"
     },
     "gitops-repo-audit": {
-      "computedHash": "dd8b0fd4f63b94b851e9453e938e5ca1869340ded896035d6fc0c48466728157",
+      "commit": "bfacb2947586145ce78a6e4197ebe2105f54489c",
+      "computedHash": "51629f6639b822acf83886b01e0fb501950bbfc0a3cec586a1e5706c1e6107ab",
       "skillPath": "skills/gitops-repo-audit/SKILL.md",
       "source": "fluxcd/agent-skills",
       "sourceType": "github"
     },
     "kubernetes-specialist": {
-      "computedHash": "ff23163cae33ce1f6136d3fccf084d0073ba6cf7e149d04c0b3475e8dccc292d",
-      "skillPath": "skills/kubernetes-specialist/SKILL.md",
+      "commit": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "computedHash": "42f3fd2d0e153720668d2424b73e726493fcca4f991f0c9bf99a38514e90fae1",
+      "skillPath": "plugin/skills/kubernetes-specialist/SKILL.md",
       "source": "jeffallan/claude-skills",
       "sourceType": "github"
     },
