@@ -1,31 +1,9 @@
 {
   nixpkgs,
+  sops-nix,
+  determinate,
   ...
 }@inputs:
-let
-  ownModules = builtins.attrValues (import ./modules);
-  commonModules = ownModules ++ [
-    inputs.sops-nix.nixosModules.sops
-    inputs.determinate.nixosModules.default
-    (
-      { lib, ... }:
-      {
-        nix.registry = lib.mkForce (lib.mapAttrs (_: value: { flake = value; }) inputs);
-      }
-    )
-  ];
-
-  mkNode =
-    name:
-    {
-      extraModules ? [ ],
-    }:
-    {
-      imports = extraModules ++ [
-        ./hosts/${name}
-      ];
-    };
-in
 {
   meta = {
     nixpkgs = import nixpkgs {
@@ -37,26 +15,25 @@ in
   defaults =
     { name, lib, ... }:
     {
-      imports = commonModules;
+      imports = [
+        sops-nix.nixosModules.sops
+        determinate.nixosModules.default
+        ./modules/base.nix
+        ./modules/networking.nix
+        ./modules/tailscale.nix
+        ./modules/k3s
+        ./modules/alloy
+      ];
+
+      nix.registry = lib.mkForce (lib.mapAttrs (_: value: { flake = value; }) inputs);
       networking.hostName = lib.mkDefault name;
       deployment = {
+        targetHost = lib.mkDefault "${name}.rmtt.host";
         targetUser = lib.mkDefault "mt";
         buildOnTarget = lib.mkDefault true;
       };
     };
 
-  oracle = mkNode "oracle" {
-    extraModules = [
-      {
-        deployment.targetHost = "oracle.rmtt.host";
-      }
-    ];
-  };
-  kube-runner = mkNode "kube-runner" {
-    extraModules = [
-      {
-        deployment.targetHost = "kube-runner.rmtt.host";
-      }
-    ];
-  };
+  oracle = ./hosts/oracle;
+  kube-runner = ./hosts/kube-runner;
 }

@@ -2,68 +2,41 @@
   pkgs,
   lib,
   config,
-  modulesPath,
   ...
 }:
-let
-  infra_ip = "198.19.20.1";
-  external_ip = "147.224.201.181";
-in
 {
   imports = [
-    (modulesPath + "/virtualisation/oci-common.nix")
-    ./secrets
+    ./dns.nix
   ];
 
-  config = {
-    oci.efi = true;
-    machine.users.mt.hashedPassword = "$y$j9T$3ODPssSOIWrWgJA15q8P1.$eUp2hFhQ4D6Gujz8twXsb3NFNoRB/OkGh5FSKTuOFA5";
-    system.stateVersion = "26.05";
-    nixpkgs.hostPlatform = "aarch64-linux";
+  system.stateVersion = "26.05";
+  users.users.mt.hashedPassword = "$y$j9T$3ODPssSOIWrWgJA15q8P1.$eUp2hFhQ4D6Gujz8twXsb3NFNoRB/OkGh5FSKTuOFA5";
 
-    boot.kernelParams = [ "net.ifnames=0" ];
+  node = {
+    infraIp = "198.19.20.1";
+    externalIp = "147.224.201.181";
+  };
 
-    services.vnstat.enable = true;
+  services.tailscale.enable = true;
+  services.k3s = {
+    enable = true;
+    role = "server";
+  };
 
-    services.restic.backups = {
-      k3s = {
-        paths = [ "/var/lib/rancher/k3s/storage" ];
-        # Exclude CNPG PostgreSQL data directories (backed up natively by CNPG with WAL archiving)
-        extraBackupArgs = [ "--exclude-if-present=PG_VERSION" ];
-        initialize = true;
-        passwordFile = config.sops.secrets.restic-pass.path;
-        repositoryFile = config.sops.secrets.restic-repo.path;
-        environmentFile = config.sops.secrets.restic-env.path;
-        timerConfig = {
-          OnCalendar = "*-*-* 00/4:00:00";
-          Persistent = true;
-        };
-        pruneOpts = [
-          "--keep-daily 7"
-          "--keep-last 7"
-        ];
-      };
-    };
-    services.fail2ban.enable = true;
-    services.godel = {
-      infra-ip = infra_ip;
-      external-ip = external_ip;
-      alloy.enable = true;
-      k3s = {
-        enable = true;
-        cluster = "public";
-        role = "server";
-        region = "oracle";
-      };
-      tailscale = {
-        enable = true;
-      };
-      dns.enable = true;
-    };
+  sops.secrets.tunnel = {
+    sopsFile = ./secrets/tunnel;
+    format = "binary";
+  };
 
-    services.cloudflare-tunnel = {
-      enable = true;
-      tokenFile = config.sops.secrets.tunnel.path;
+  systemd.services.cloudflare-tunnel = {
+    description = "Cloudflare Tunnel";
+    after = [ "network.target" ];
+    wantedBy = [ "multi-user.target" ];
+
+    serviceConfig = {
+      ExecStart = "${lib.getExe pkgs.cloudflared} tunnel run --token-file ${config.sops.secrets.tunnel.path}";
+      Restart = "on-failure";
+      RestartSec = "5s";
     };
   };
 }

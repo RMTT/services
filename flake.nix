@@ -56,7 +56,6 @@
     {
       colmenaHive = colmena.lib.makeHive (import ./nixos inputs);
       nixosConfigurations = self.colmenaHive.nodes;
-      nixosModules = import ./nixos/modules;
     }
     // flake-utils.lib.eachSystem systems (
       system:

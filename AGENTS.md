@@ -70,8 +70,8 @@ When creating or modifying custom Helm charts in the `kubernetes/charts/` direct
 The `nixos/` directory manages the `oracle` and `kube-runner` NixOS hosts using Nix Flakes and [Colmena](https://github.com/nix-community/colmena):
 
 - `nixos/default.nix` — Colmena hive definition (`oracle`, `kube-runner`), also exported as `nixosConfigurations`.
-- `nixos/hosts/<host>/` — host configuration and host-scoped `sops-nix` secrets (`oracle`, `kube-runner`).
-- `nixos/modules/` — shared NixOS modules (`base`, `nix-config`, `mt`, `networking`, `firewall`, `preset-firewall`, `godel`, `secrets`, `services`).
+- `nixos/hosts/<host>/` — host configuration, host-specific modules (e.g., `oracle`'s `dns.nix`), and host-scoped `sops-nix` secrets (`oracle`, `kube-runner`).
+- `nixos/modules/` — shared NixOS modules (`base`, `networking`, `tailscale`, `k3s`, `alloy`).
 
 ### Deployment & Validation
 
