@@ -13,11 +13,6 @@
         67 # DHCP
         68 # DHCP
       ];
-      # Trusted subnets: home LAN, homelab, infra, and Tailscale
-      extraInputRules = ''
-        ip saddr { 192.168.6.1/24, 198.19.19.1/24, 198.19.198.1/24, 198.19.20.1/24, 100.64.0.0/10 } accept
-        ip6 saddr { fd7a:115c:a1e0::/48 } accept
-      '';
     };
   };
 
