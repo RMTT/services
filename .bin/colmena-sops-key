@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+KEY_NAME="${1:?usage: colmena-sops-key <key-name>}"
+ROOT=$(git rev-parse --show-toplevel)
+KEYRING="$ROOT/secrets/age-keys.yaml"
+
+# Serialize concurrent calls from `colmena upload-keys` / `colmena apply`
+# so parallel hosts do not race on /dev/tty or the YubiKey PC/SC lock.
+LOCKDIR="${TMPDIR:-/tmp}/colmena-sops-key.lock"
+while ! mkdir "$LOCKDIR" 2>/dev/null; do
+    if [[ -f "$LOCKDIR/pid" ]] && ! kill -0 "$(cat "$LOCKDIR/pid" 2>/dev/null)" 2>/dev/null; then
+        rm -rf "$LOCKDIR"
+        continue
+    fi
+    sleep 0.2
+done
+echo $$ >"$LOCKDIR/pid"
+trap 'rm -rf "$LOCKDIR"' EXIT
+
+# Colmena pipes stderr when running keyCommand, so announce the prompt on /dev/tty.
+if [[ -w /dev/tty ]]; then
+    printf 'Decrypting host key "%s" from secrets/age-keys.yaml...\n' "$KEY_NAME" >/dev/tty
+fi
+
+unset SOPS_AGE_KEY SOPS_AGE_KEY_FILE
+key=$(SOPS_AGE_KEY_CMD="age-plugin-yubikey --identity" \
+    sops --decrypt --extract "[\"$KEY_NAME\"]" "$KEYRING")
+printf '%s\n' "$key"

@@ -54,7 +54,14 @@
       };
     };
 
-    sops.age.generateKey = false;
+    sops = {
+      age = {
+        keyFile = "/var/lib/sops-nix/key.txt";
+        generateKey = false;
+        sshKeyPaths = [ ];
+      };
+      gnupg.sshKeyPaths = [ ];
+    };
 
     # timezone
     time.timeZone = "Asia/Shanghai";

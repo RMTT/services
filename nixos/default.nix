@@ -31,6 +31,17 @@
         targetHost = lib.mkDefault "${name}.rmtt.host";
         targetUser = lib.mkDefault "mt";
         buildOnTarget = lib.mkDefault true;
+        keys."key.txt" = {
+          destDir = "/var/lib/sops-nix";
+          user = "root";
+          group = "root";
+          permissions = "0400";
+          uploadAt = "pre-activation";
+          keyCommand = [
+            "colmena-sops-key"
+            "nixos-${name}"
+          ];
+        };
       };
     };
 

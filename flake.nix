@@ -80,7 +80,10 @@
           env = {
             SOPS_AGE_KEY_CMD = "age-plugin-yubikey --identity";
           };
-          shellHook = git-hooks-check.shellHook;
+          shellHook = ''
+            export PATH="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")/.bin:$PATH"
+            ${git-hooks-check.shellHook}
+          '';
         };
       }
     );

@@ -75,9 +75,15 @@ The `nixos/` directory manages the `oracle` and `kube-runner` NixOS hosts using 
 
 ### Deployment & Validation
 
-- Deploy all hosts: `colmena apply`
-- Deploy one host: `colmena apply --on oracle` (or `kube-runner`)
+- Deploy all hosts (skipping key upload, no YubiKey needed): `colmena apply --no-keys`
+- Deploy one host: `colmena apply --no-keys --on oracle` (or `kube-runner`)
+- Bootstrap or rotate `/var/lib/sops-nix/key.txt` on hosts: `colmena upload-keys` (or `--on <host>`) — uses `.bin/colmena-sops-key` to decrypt host keys from `secrets/age-keys.yaml`
 - Build without activating: `colmena build`
 - Evaluate a host closure: `nix eval .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath --raw`
 - Secrets are encrypted with `sops-nix` (binary format under `nixos/**/secrets/`). Never decrypt or commit plaintext secrets.
+
+### Key Distribution
+
+- Per-case post-quantum (`age1pq1...`) private keys (`flux-public`, `nixos-oracle`, `nixos-kube-runner`, `terraform`) are escrowed in `secrets/age-keys.yaml` (encrypted to the admin YubiKeys) for host provisioning (`colmena upload-keys`) and recovery.
+- Workload secrets under `terraform/`, `kubernetes/secrets/`, and `nixos/` are encrypted to their corresponding per-case PQC key(s) **and** the admin YubiKeys (`*admin-yk-23191664`, `*admin-yk-16808981`), so `sops` and `terraform` work directly with `SOPS_AGE_KEY_CMD="age-plugin-yubikey --identity"`.
 

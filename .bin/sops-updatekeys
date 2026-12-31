@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 TARGET_DIR=$(realpath .)
 
 echo "scan target: $TARGET_DIR"
 
-git ls-files | while read -r file; do
-    if [[ "$file" == *".sops.yaml" ]]; then
-        continue
+update_file() {
+    local file="$1"
+    if [[ "$file" == *".sops.yaml" ]] || [[ ! -f "$file" ]]; then
+        return 0
     fi
 
-    STATUS_JSON=$(sops filestatus "$file" 2>/dev/null)
-    if [[ -n "$STATUS_JSON" ]] && [[ "$(echo "$STATUS_JSON" | jq '.encrypted')" == "true" ]]; then
+    local status_json
+    status_json=$(sops filestatus "$file" 2>/dev/null || true)
+    if [[ -n "$status_json" ]] && [[ "$(echo "$status_json" | jq -r '.encrypted')" == "true" ]]; then
         sops updatekeys -y "$file"
     fi
-done
+}
+
+if [[ $# -gt 0 ]]; then
+    for file in "$@"; do
+        update_file "$file"
+    done
+else
+    while IFS= read -r file; do
+        update_file "$file"
+    done < <(git ls-files)
+fi
