@@ -130,7 +130,6 @@
       lsof
       python3
       age
-      ssh-to-age
       nh
       e2fsprogs
     ];
