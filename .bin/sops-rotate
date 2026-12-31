@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(git rev-parse --show-toplevel)
+KEYRING="$ROOT/secrets/age-keys.yaml"
+KEYRING_REAL=$(realpath "$KEYRING" 2>/dev/null || true)
+
+runtime_keys=""
+trap 'unset runtime_keys' EXIT
+
+is_encrypted() {
+    local file="$1"
+    if [[ "$(basename "$file")" == ".sops.yaml" ]] || [[ ! -f "$file" ]]; then
+        return 1
+    fi
+
+    local status_json
+    status_json=$(sops filestatus "$file" 2>/dev/null || true)
+    [[ -n "$status_json" ]] && [[ "$(jq -r '.encrypted // false' <<<"$status_json")" == "true" ]]
+}
+
+is_keyring() {
+    local file="$1"
+    [[ -n "$KEYRING_REAL" ]] && [[ "$(realpath "$file")" == "$KEYRING_REAL" ]]
+}
+
+targets=()
+if [[ $# -gt 0 ]]; then
+    for file in "$@"; do
+        if is_encrypted "$file"; then
+            targets+=("$file")
+        fi
+    done
+else
+    while IFS= read -r file; do
+        if is_encrypted "$ROOT/$file"; then
+            targets+=("$ROOT/$file")
+        fi
+    done < <(git -C "$ROOT" ls-files)
+fi
+
+if [[ ${#targets[@]} -eq 0 ]]; then
+    echo "No SOPS-encrypted files found."
+    exit 0
+fi
+
+workload_targets=()
+keyring_targets=()
+for file in "${targets[@]}"; do
+    if is_keyring "$file"; then
+        keyring_targets+=("$file")
+    else
+        workload_targets+=("$file")
+    fi
+done
+
+# When rotating multiple workload files without an explicit SOPS_AGE_KEY/FILE,
+# decrypt the escrowed runtime PQC keys once into memory so the YubiKey PIN
+# is only prompted once instead of once per file.
+if [[ ${#workload_targets[@]} -gt 1 ]] \
+    && [[ -z "${SOPS_AGE_KEY:-}" ]] \
+    && [[ -z "${SOPS_AGE_KEY_FILE:-}" ]] \
+    && [[ -f "$KEYRING" ]]; then
+    printf 'Unlocking escrowed runtime keys from %s...\n' "${KEYRING#"$ROOT"/}" >&2
+    runtime_keys=$(
+        unset SOPS_AGE_KEY SOPS_AGE_KEY_FILE
+        SOPS_AGE_KEY_CMD="${SOPS_AGE_KEY_CMD:-age-plugin-yubikey --identity}" \
+            sops --decrypt --output-type json "$KEYRING" | jq -r '.[]'
+    )
+fi
+
+rotate_with_default_env() {
+    local file="$1"
+    if [[ -n "${SOPS_AGE_KEY:-}" ]] || [[ -n "${SOPS_AGE_KEY_FILE:-}" ]]; then
+        sops rotate -i "$file"
+    else
+        SOPS_AGE_KEY_CMD="${SOPS_AGE_KEY_CMD:-age-plugin-yubikey --identity}" \
+            sops rotate -i "$file"
+    fi
+}
+
+for file in ${workload_targets[@]+"${workload_targets[@]}"}; do
+    printf 'Rotating %s\n' "${file#"$ROOT"/}"
+    if [[ -n "$runtime_keys" ]]; then
+        if ! env -u SOPS_AGE_KEY_CMD -u SOPS_AGE_KEY_FILE SOPS_AGE_KEY="$runtime_keys" \
+            sops rotate -i "$file" 2>/dev/null; then
+            rotate_with_default_env "$file"
+        fi
+    else
+        rotate_with_default_env "$file"
+    fi
+done
+
+for file in ${keyring_targets[@]+"${keyring_targets[@]}"}; do
+    printf 'Rotating %s...\n' "${file#"$ROOT"/}"
+    rotate_with_default_env "$file"
+done
