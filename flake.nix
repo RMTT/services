@@ -77,6 +77,9 @@
           packages = [
             pkgs.colmena
           ];
+          env = {
+            SOPS_AGE_KEY_CMD = "age-plugin-yubikey --identity";
+          };
           shellHook = git-hooks-check.shellHook;
         };
       }
