@@ -3,11 +3,11 @@ discovery.kubernetes "k3s_nodes" {
   api_server = "https://k3s-master.infra.rmtt.host:6443"
 
   tls_config {
-    insecure_skip_verify = true
+    ca_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-server-ca"
   }
 
   authorization {
-    credentials_file = "/etc/alloy/k3s-token"
+    credentials_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-token"
   }
 }
 
@@ -31,11 +31,11 @@ prometheus.scrape "kubernetes_cadvisor" {
   forward_to      = [prometheus.relabel.k8s_metrics_slimming.receiver]
 
   tls_config {
-    insecure_skip_verify = true
+    ca_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-server-ca"
   }
   
   authorization {
-    credentials_file = "/etc/alloy/k3s-token"
+    credentials_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-token"
   }
 }
 
@@ -49,11 +49,11 @@ prometheus.scrape "kubernetes_resources" {
   forward_to      = [prometheus.relabel.k8s_metrics_slimming.receiver]
 
   tls_config {
-    insecure_skip_verify = true
+    ca_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-server-ca"
   }
   
   authorization {
-    credentials_file = "/etc/alloy/k3s-token"
+    credentials_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-token"
   }
 }
 
@@ -67,10 +67,10 @@ prometheus.scrape "kubernetes_nodes" {
   forward_to      = [prometheus.relabel.k8s_metrics_slimming.receiver]
 
   tls_config {
-    insecure_skip_verify = true
+    ca_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-server-ca"
   }
   
   authorization {
-    credentials_file = "/etc/alloy/k3s-token"
+    credentials_file = sys.env("CREDENTIALS_DIRECTORY") + "/k3s-token"
   }
 }
