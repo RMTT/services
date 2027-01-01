@@ -13,7 +13,7 @@ in
     (lib.mkIf isK3sServer {
       alloy-k3s-token = {
         sopsFile = ./secrets/k3s-token;
-        mode = "0444";
+        mode = "0400";
         format = "binary";
       };
     })
@@ -22,6 +22,15 @@ in
   services.alloy = {
     enable = true;
     environmentFile = config.sops.secrets.alloy-env.path;
+  };
+
+  systemd.services.alloy = lib.mkIf isK3sServer {
+    after = [ "k3s.service" ];
+    wants = [ "k3s.service" ];
+    serviceConfig.LoadCredential = [
+      "k3s-token:${config.sops.secrets.alloy-k3s-token.path}"
+      "k3s-server-ca:/var/lib/rancher/k3s/server/tls/server-ca.crt"
+    ];
   };
 
   environment.etc = lib.mkMerge [
@@ -63,7 +72,6 @@ in
       '';
     }
     (lib.mkIf isK3sServer {
-      "alloy/k3s-token".source = config.sops.secrets.alloy-k3s-token.path;
       "alloy/k8s-monitor.alloy".source = ./k8s-monitor.alloy;
     })
   ];
