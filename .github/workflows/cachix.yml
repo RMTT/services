@@ -21,20 +21,28 @@ env:
     .#nixosConfigurations.oracle.config.system.build.toplevel
     .#nixosConfigurations.kube-runner.config.system.build.toplevel
 
+permissions:
+  contents: read
+
 jobs:
   build-aarch64:
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: cachix/install-nix-action@08dcb3a5e62fa31e2da3d490afc4176ef55ecd72 # v30
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nix-community.cachix.org https://mts-flakes.cachix.org https://install.determinate.systems
+            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= mts-flakes.cachix.org-1:Gk59/na1GIp86A3aQODDwSDti43n+gIereKJ6a12dpk= cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM=
 
-      - uses: cachix/cachix-action@ad2ddac53f961de1989924296a1f236fcfbaa4fc # v15
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: ${{ env.CACHIX_CACHE }}
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - run: |
           for target in $ARM_TARGETS; do
-            nix build "$target" --accept-flake-config
+            nix build "$target"
           done
