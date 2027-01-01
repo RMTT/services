@@ -3,23 +3,33 @@
   "extends": [
     "config:recommended"
   ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "automerge": false,
   "enabledManagers": [
     "flux",
     "kubernetes",
-    "custom.regex"
+    "custom.regex",
+    "terraform",
+    "github-actions",
+    "nix"
   ],
   "flux": {
     "managerFilePatterns": [
-      "/^kubernetes/(apps|infra)/.+\\.ya?ml$/"
+      "/^kubernetes/(apps|infra|clusters)/.+\\.ya?ml$/"
     ]
   },
   "kubernetes": {
     "managerFilePatterns": [
       "/^kubernetes/charts/.+/templates/.+\\.ya?ml$/"
+    ]
+  },
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 6am on monday"
     ]
   },
   "customManagers": [
@@ -30,6 +40,56 @@
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group Flux system controller updates into a weekly PR",
+      "matchManagers": [
+        "flux"
+      ],
+      "matchFileNames": [
+        "kubernetes/clusters/**"
+      ],
+      "groupName": "flux-system",
+      "groupSlug": "flux-system",
+      "schedule": [
+        "before 6am on monday"
+      ]
+    },
+    {
+      "description": "Group Terraform provider and lockfile updates into a weekly PR",
+      "matchManagers": [
+        "terraform"
+      ],
+      "groupName": "terraform",
+      "groupSlug": "terraform",
+      "schedule": [
+        "before 6am on monday"
+      ]
+    },
+    {
+      "description": "Pin GitHub Actions to commit SHAs and group updates into a weekly PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "pinDigests": true,
+      "groupName": "github-actions",
+      "groupSlug": "github-actions",
+      "schedule": [
+        "before 6am on monday"
+      ]
+    },
+    {
+      "description": "Group Nix flake input updates into a weekly PR to avoid daily ARM CI builds",
+      "matchManagers": [
+        "nix"
+      ],
+      "groupName": "nix",
+      "groupSlug": "nix",
+      "schedule": [
+        "before 6am on monday"
       ]
     }
   ]
