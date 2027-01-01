@@ -2,7 +2,7 @@ locals {
   default_origin_request = {
     connect_timeout = 10
     http2_origin    = true
-    no_tls_verify   = true
+    no_tls_verify   = false
   }
 
   # tunnel id per tunnel name, from secret cf_tunnel_id_<name>
@@ -19,7 +19,8 @@ locals {
         hostname = "${label}.${lookup(opts, "zone", t.default_zone)}"
         service  = lookup(opts, "service", t.default_service)
         origin_request = merge(local.default_origin_request, {
-          http_host_header = "${label}.${lookup(opts, "zone", t.default_zone)}"
+          http_host_header   = "${label}.${lookup(opts, "zone", t.default_zone)}"
+          origin_server_name = "${label}.${lookup(opts, "zone", t.default_zone)}"
         })
       }
     ]

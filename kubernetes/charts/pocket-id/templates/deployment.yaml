@@ -73,7 +73,7 @@ spec:
                   name: {{ .Values.database.secretName }}
                   key: password
             - name: DB_CONNECTION_STRING
-              value: "postgres://$(DB_USER):$(DB_PASSWORD)@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}?sslmode=disable"
+              value: "postgres://$(DB_USER):$(DB_PASSWORD)@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}?sslmode=verify-ca&sslrootcert=/etc/ssl/db-ca/ca.crt"
             {{- end }}
             {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
@@ -99,6 +99,11 @@ spec:
               mountPath: /app/cache
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.database.enabled }}
+            - name: db-ca
+              mountPath: /etc/ssl/db-ca
+              readOnly: true
+            {{- end }}
       volumes:
         - name: data
           {{- if .Values.persistence.enabled }}
@@ -111,3 +116,11 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        {{- if .Values.database.enabled }}
+        - name: db-ca
+          secret:
+            secretName: {{ .Values.database.caSecretName | default "pocket-id-db-ca" }}
+            items:
+              - key: ca.crt
+                path: ca.crt
+        {{- end }}

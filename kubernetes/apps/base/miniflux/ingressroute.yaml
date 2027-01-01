@@ -5,7 +5,6 @@ metadata:
   namespace: miniflux
 spec:
   entryPoints:
-    - web
     - websecure
   routes:
     - match: Host(`miniflux.rmtt.tech`)

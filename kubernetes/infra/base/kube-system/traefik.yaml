@@ -38,6 +38,11 @@ spec:
     ports:
       web:
         nodePort: 80
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
         forwardedHeaders:
           insecure: false
           trustedIPs:
