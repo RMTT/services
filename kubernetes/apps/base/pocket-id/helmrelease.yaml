@@ -33,6 +33,7 @@ spec:
     database:
       enabled: true
       secretName: pocket-id-db-app
+      caSecretName: pocket-id-db-ca
       host: pocket-id-db-rw
       port: 5432
       name: pocket-id

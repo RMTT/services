@@ -91,7 +91,7 @@ spec:
                   name: miniflux-db-app
                   key: password
             - name: DATABASE_URL
-              value: "postgres://$(DB_USER):$(DB_PASSWORD)@miniflux-db-rw:5432/miniflux?sslmode=disable"
+              value: "postgres://$(DB_USER):$(DB_PASSWORD)@miniflux-db-rw:5432/miniflux?sslmode=verify-ca&sslrootcert=/etc/ssl/db-ca/ca.crt"
             {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
@@ -112,6 +112,15 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: db-ca
+              mountPath: /etc/ssl/db-ca
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: db-ca
+          secret:
+            secretName: miniflux-db-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
