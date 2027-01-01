@@ -24,6 +24,9 @@ spec:
       name: RetryOnFailure
       retryInterval: 5m
   values:
+    image:
+      # renovate: datasource=docker depName=twinproduction/gatus
+      tag: "v5.38.0"
     nodeSelector:
       topology.kubernetes.io/region: oracle
     securityContext:
