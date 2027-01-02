@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - cnpg.yaml
+  - cnpg-catalog.yaml
