@@ -11,6 +11,7 @@ let
   cluster = "public";
   region = "oracle";
   serverUrl = "https://k3s-master.infra.rmtt.host:6443";
+  clusterCidr = "10.42.0.0/16";
   k3sConfig = {
     node-label = [ "topology.kubernetes.io/region=${region}" ];
     token-file = "${config.sops.secrets.k3s-token.path}";
@@ -30,7 +31,7 @@ let
     advertise-address = config.node.infraIp;
     cluster-init = true;
     supervisor-metrics = true;
-    cluster-cidr = "10.42.0.0/16";
+    cluster-cidr = clusterCidr;
     service-cidr = "10.43.0.0/16";
     service-node-port-range = "80-32767";
     write-kubeconfig-mode = "0600";
@@ -126,8 +127,17 @@ in
 
   networking.firewall = lib.mkIf enabled {
     allowedUDPPorts = [ 51820 ]; # for wireguard-native
-    # Allow pods to reach the API server listening on node-ip
-    extraInputRules = "ip saddr 10.42.0.0/16 accept";
+    extraInputRules = lib.concatStringsSep "\n" (
+      [
+        # Allow local pods to reach NodeLocalDNS (hostNetwork) on TCP/UDP 53
+        ''iifname "cni0" ip saddr ${clusterCidr} ip daddr { 169.254.20.10, 10.43.0.10 } meta l4proto { tcp, udp } th dport 53 accept''
+        # Allow pods (e.g. metrics-server) to scrape kubelet metrics on node-ip
+        ''iifname { "cni0", "flannel-wg" } ip saddr ${clusterCidr} ip daddr ${config.node.infraIp} tcp dport 10250 accept''
+      ]
+      ++ lib.optional isServer
+        # Allow pods to reach the k3s API server listening on node-ip
+        ''iifname { "cni0", "flannel-wg" } ip saddr ${clusterCidr} ip daddr ${config.node.infraIp} tcp dport 6443 accept''
+    );
   };
 
   systemd.services.k3s = lib.mkIf (isAgent && config.services.tailscale.enable) {
