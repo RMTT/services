@@ -4,6 +4,7 @@ service:
 
 persistence:
   enabled: true
+  fixPermissions: true
   storageClass: "local-storage"
   size: 1Gi
 
