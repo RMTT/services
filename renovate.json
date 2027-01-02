@@ -20,7 +20,8 @@
   },
   "kubernetes": {
     "managerFilePatterns": [
-      "/^kubernetes/charts/.+/templates/.+\\.ya?ml$/"
+      "/^kubernetes/charts/.+/templates/.+\\.ya?ml$/",
+      "/^kubernetes/infra/base/operators/cnpg-catalog\\.ya?ml$/"
     ]
   },
   "nix": {
@@ -100,6 +101,18 @@
       "schedule": [
         "before 6am on monday"
       ]
+    },
+    {
+      "description": "Track PostgreSQL 18 system-trixie images in CNPG ClusterImageCatalog with digest pinning",
+      "matchManagers": [
+        "kubernetes"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)-system-trixie$",
+      "allowedVersions": "/^18\\.\\d+-\\d+-system-trixie$/",
+      "pinDigests": true
     }
   ]
 }

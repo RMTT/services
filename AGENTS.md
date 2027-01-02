@@ -55,6 +55,7 @@ When creating a PostgreSQL database, use cloudnative-pg and ensure a scheduled b
 - Schedule the backup at 2am and keep 7 days of data.
 - Enable WAL archiving.
 - Create a secret named `cnpg-s3` for the S3 credentials (with keys `cnpg-s3-id`, `cnpg-s3-key`, and `region`) in the file `cnpg-s3.yaml`.
+- Reference the shared `postgresql-system-trixie` `ClusterImageCatalog` via `spec.imageCatalogRef` (do not set `spec.imageName`, as CNPG enforces mutual exclusivity).
 - Protect the `Cluster` and `ScheduledBackup` with `kustomize.toolkit.fluxcd.io/prune: disabled` (see [Protecting Persistent Data](#protecting-persistent-data-across-app-removal)).
 
 ## 2. Custom Helm Charts
