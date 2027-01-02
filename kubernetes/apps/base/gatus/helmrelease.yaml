@@ -34,7 +34,12 @@ spec:
       runAsUser: 65534
       runAsGroup: 65534
       readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      seccompProfile:
+        type: RuntimeDefault
       capabilities:
+        drop:
+          - ALL
         add:
           - NET_RAW
     persistence:
