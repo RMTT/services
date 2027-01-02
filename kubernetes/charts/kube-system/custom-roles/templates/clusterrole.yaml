@@ -10,21 +10,8 @@ rules:
 - apiGroups: [""]
   resources:
   - nodes
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources:
   - nodes/metrics
-  - services
-  - endpoints
-  - pods
-  verbs: ["get", "list", "watch"]
-- apiGroups: [""]
-  resources:
-  - configmaps
-  verbs: ["get"]
-- apiGroups: ["networking.k8s.io"]
-  resources:
-  - ingresses
-  verbs: ["get", "list", "watch"]
-- nonResourceURLs: ["/metrics", "/metrics/cadvisor"]
-  verbs: ["get"]
-- apiGroups: [""]
-  resources: ["pods/proxy"]
   verbs: ["get"]
